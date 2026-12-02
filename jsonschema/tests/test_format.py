@@ -89,3 +89,24 @@ class TestFormatChecker(TestCase):
             repr(checker),
             "<FormatChecker checkers=['bar', 'baz', 'foo']>",
         )
+
+
+class TestDurationFormat(TestCase):
+        def setUp(self):
+                    self.checker = FormatChecker()
+                    if "duration" not in self.checker.checkers:
+                                    self.skipTest("isoduration is not installed")
+
+                def test_valid_duration_conforms(self):
+                            self.assertTrue(self.checker.conforms("P1D", "duration"))
+
+    def test_overflowing_exponent_is_invalid_instead_of_raising(self):
+                # isoduration parses amounts with decimal.Decimal, and an
+                # exponent past the decimal context's Emax raises
+                # decimal.Overflow, which is not a DurationParsingException.
+                self.assertFalse(self.checker.conforms("P1E1000000D", "duration"))
+
+    def test_overflowing_digit_run_is_invalid_instead_of_raising(self):
+                instance = "P" + "1" * 1000001 + "D"
+                self.assertFalse(self.checker.conforms(instance, "duration"))
+        
